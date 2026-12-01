@@ -1,6 +1,6 @@
 name = "Yoorkin/example-todoMVC"
 
-version = "0.0.1"
+version = "0.0.2"
 
 import {
   "moonbit-community/js-ffi@0.4.3",
