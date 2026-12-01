@@ -1,20 +1,21 @@
 ///|
-fnalias @tea.none
+using @tea {none}
 
 ///|
-fnalias @html.(h1, div, text, button, dialog, input)
+using @html {h1, div, text, button, dialog, input}
 
 ///|
-typealias @tea.Cmd
+using @tea {type Cmd}
 
 ///|
-typealias @html.Html
+using @html {type Html}
 
 ///|
+#derive(Show)
 priv struct Model {
   title : String
   input : String
-} derive(Show)
+}
 
 ///|
 enum Msg {
@@ -30,7 +31,7 @@ enum Msg {
 fn update(msg : Msg, model : Model) -> (Cmd[Msg], Model) {
   println(model)
   match msg {
-    Edit => (@dialog.show("menu", modal=true), { ..model, input: model.title })
+    Edit => (@dialog.show("menu", modal=true), { ..model, input: model.title, })
     Save => (@dialog.close("menu", return_value=model.input), model)
     Discard => (@dialog.request_close("menu", return_value=model.title), model)
     AboutToClose => {
@@ -52,18 +53,26 @@ fn view(model : Model) -> Html[Msg] {
   div([
     h1([text(model.title)]),
     button(click=Msg::Edit, [text("edit")]),
-    dialog(id="menu", cancel=Msg::AboutToClose, close=DialogClosed(_), [
-      h1([text("edit the title")]),
-      input(input_type=Text, value=model.input, input=InputChanged(_)),
-      button(click=Msg::Discard, [text("discard")]),
-      button(click=Msg::Save, [text("save")]),
-    ]),
+    dialog(
+      id="menu",
+      cancel=Msg::AboutToClose,
+      close=value => DialogClosed(value),
+      [
+        h1([text("edit the title")]),
+        input(input_type=Text, value=model.input, input=value => {
+          InputChanged(value)
+        }),
+        button(click=Msg::Discard, [text("discard")]),
+        button(click=Msg::Save, [text("save")]),
+      ],
+    ),
   ])
 }
 
-///| NOTE: This program is only available in the js backend, 
+///|
+/// NOTE: This program is only available in the js backend,
 /// see README.md to getting started.
 fn main {
-  let model = { title: "Hello World", input: "" }
+  let model = { title: "Hello World", input: "", }
   @tea.startup(model~, update~, view~)
 }

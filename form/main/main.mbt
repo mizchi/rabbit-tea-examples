@@ -1,17 +1,17 @@
 ///|
-fnalias @tea.none
+using @tea {none}
 
 ///|
-fnalias @html.(h1, div, text, select, option)
+using @html {h1, div, text, select, option}
 
 ///|
-typealias @tea.Cmd
+using @tea {type Cmd}
 
 ///|
-typealias @html.Html
+using @html {type Html}
 
 ///|
-typealias String as Model
+type Model = String
 
 ///|
 enum Msg {
@@ -29,7 +29,7 @@ fn update(msg : Msg, _ : Model) -> (Cmd[Msg], Model) {
 fn view(model : Model) -> Html[Msg] {
   div([
     h1([text(model)]),
-    select(change=SelectChange(_), disabled=false, [
+    select(change=value => SelectChange(value), disabled=false, [
       option(value="plan A", selected=false, [text("plan A")]),
       option(value="plan B", [text("plan B")]),
       option(value="plan C", [text("plan C")]),
@@ -37,7 +37,8 @@ fn view(model : Model) -> Html[Msg] {
   ])
 }
 
-///| NOTE: This program is only available in the js backend, 
+///|
+/// NOTE: This program is only available in the js backend,
 /// see README.md to getting started.
 fn main {
   let model = "plan A"

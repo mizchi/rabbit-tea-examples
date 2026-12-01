@@ -1,22 +1,21 @@
-#!/bin/bash
+#!/usr/bin/env bash
+set -euo pipefail
 
-# Check if a version argument is provided
-if [ -z "$1" ]; then
-  echo "Usage: $0 <version>"
+cd "$(dirname "$0")"
+version=${1:?Usage: ./update_deps.sh <version>}
+actual=$(sed -n 's/^version = "\([^"]*\)"$/\1/p' vendor/rabbit-tea/moon.mod)
+if [ "$version" != "$actual" ]; then
+  echo "Check out Rabbit Tea $version in vendor/rabbit-tea first." >&2
   exit 1
 fi
 
-VERSION=$1
+python3 - "$version" <<'PY'
+from pathlib import Path
+import re
+import sys
 
-# Iterate through all subdirectories
-for dir in */; do
-  if [ -d "$dir" ]; then
-    echo "Entering directory: $dir"
-    cd "$dir" || exit
-    # Run the moon add command
-    moon add "Yoorkin/rabbit-tea@$VERSION"
-    cd ..
-  fi
-done
-
-echo "Completed updating all subdirectories with Yoorkin/rabbit-tea@$VERSION."
+for manifest in Path.cwd().glob("*/moon.mod"):
+    source = manifest.read_text()
+    updated = re.sub(r'(?<=Yoorkin/rabbit-tea@)[^"]+', sys.argv[1], source)
+    manifest.write_text(updated)
+PY

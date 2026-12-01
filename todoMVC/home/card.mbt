@@ -1,11 +1,12 @@
 ///|
+#derive(Show)
 enum CardModel {
-  TitleCard(title~ : String, content~ : String, id~ : Int)
-  Card(String, id~ : Int)
-} derive(Show)
+  TitleCard(title~ : String, content~ : String, id~ : Int32)
+  Card(String, id~ : Int32)
+}
 
 ///|
-fn id(self : CardModel) -> Int {
+fn CardModel::id(self : CardModel) -> Int32 {
   match self {
     TitleCard(id~, ..) => id
     Card(_, id~) => id
