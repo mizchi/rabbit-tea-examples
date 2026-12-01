@@ -1,20 +1,25 @@
 ///|
+#derive(Show)
 pub enum Msg {
   DeleteAll
   GotCardsData(Result[Array[CardModel], String])
   ReqResult(Result[Json, String])
-} derive(Show)
+}
 
 ///|
+#derive(Show)
 pub struct Model {
   cards : Array[CardModel]
-} derive(Show)
+}
 
 ///|
 pub fn load() -> (@tea.Cmd[Msg], Model) {
   (
-    @http.get("/api/cards", expect=Json(GotCardsData(_), decode_cards)),
-    { cards: [] },
+    @http.get(
+      "/api/cards",
+      expect=Json(value => GotCardsData(value), decode_cards),
+    ),
+    { cards: [], },
   )
 }
 
@@ -40,7 +45,7 @@ pub fn update(msg : Msg, model : Model) -> (@tea.Cmd[Msg], Model) {
           ..model.cards.map(fn(card) {
             @http.delete(
               "/api/cards/\{card.id()}",
-              expect=Json(ReqResult(_), Ok(_)),
+              expect=Json(value => ReqResult(value), value => Ok(value)),
             )
           }),
           @nav.push_url("/home"),
@@ -51,7 +56,7 @@ pub fn update(msg : Msg, model : Model) -> (@tea.Cmd[Msg], Model) {
     GotCardsData(res) =>
       match res {
         Ok(cards) => (@tea.none(), { cards, })
-        Err(_) => (@tea.none(), { cards: [] })
+        Err(_) => (@tea.none(), { cards: [], })
       }
     ReqResult(_) => (@tea.none(), model)
   }
@@ -61,21 +66,23 @@ pub fn update(msg : Msg, model : Model) -> (@tea.Cmd[Msg], Model) {
 fn decode_cards(json : Json) -> Result[Array[CardModel], String] {
   match json {
     { "cards": Array(elems), .. } => {
-      let cards = elems.filter_map(fn {
-        {
-          "title"? : Some(String(""))
-          | None,
-          "content": String(content),
-          "id": Number(id),
-          ..
-        } => Some(Card(content, id=id.to_int()))
-        {
-          "title": String(title),
-          "content": String(content),
-          "id": Number(id),
-          ..
-        } => Some(TitleCard(title~, content~, id=id.to_int()))
-        _ => None
+      let cards = elems.filter_map(value => {
+        match value {
+          {
+            "title"? : Some(String(""))
+            | None,
+            "content": String(content),
+            "id": Number(id),
+            ..
+          } => Some(Card(content, id=id.to_int()))
+          {
+            "title": String(title),
+            "content": String(content),
+            "id": Number(id),
+            ..
+          } => Some(TitleCard(title~, content~, id=id.to_int()))
+          _ => None
+        }
       })
       Ok(cards)
     }

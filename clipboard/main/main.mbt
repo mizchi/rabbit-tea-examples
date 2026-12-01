@@ -1,14 +1,14 @@
 ///|
-fnalias @tea.none
+using @tea {none}
 
 ///|
-fnalias @html.(p, div, text, button)
+using @html {p, div, text, button}
 
 ///|
-typealias @tea.Cmd
+using @tea {type Cmd}
 
 ///|
-typealias @html.Html
+using @html {type Html}
 
 ///|
 struct Model {
@@ -29,27 +29,27 @@ enum Msg {
 fn update(msg : Msg, model : Model) -> (Cmd[Msg], Model) {
   match msg {
     Copy(text) => {
-      let cmd = @clipboard.copy(
-        Text(text),
-        copied=OnCopySucceed,
-        failed=OnError(_),
-      )
-      (cmd, { ..model, copied: false })
+      let cmd = @clipboard.copy(Text(text), copied=OnCopySucceed, failed=value => {
+        OnError(value)
+      })
+      (cmd, { ..model, copied: false, })
     }
     Paste =>
       (
-        @clipboard.paste(pasted=GotPasteData(_), failed=OnError(_)),
-        { ..model, copied: false },
+        @clipboard.paste(pasted=value => GotPasteData(value), failed=value => {
+          OnError(value)
+        }),
+        { ..model, copied: false, },
       )
     GotPasteData(Text(tips)) => (none(), { ..model, tips, })
-    OnError(err) => (none(), { ..model, tips: err })
-    OnCopySucceed => (none(), { ..model, copied: true })
+    OnError(err) => (none(), { ..model, tips: err, })
+    OnCopySucceed => (none(), { ..model, copied: true, })
   }
 }
 
 ///|
 fn view(model : Model) -> Html[Msg] {
-  let { tips, copied } = model
+  let { tips, copied, } = model
   div([
     p([text(tips.to_string())]),
     button(click=Msg::Copy(tips), [
@@ -59,9 +59,10 @@ fn view(model : Model) -> Html[Msg] {
   ])
 }
 
-///| NOTE: This program is only available in the js backend, 
+///|
+/// NOTE: This program is only available in the js backend,
 /// see README.md to getting started.
 fn main {
-  let model = { tips: "moon add Yoorkin/rabbit-tea", copied: false }
+  let model = { tips: "moon add Yoorkin/rabbit-tea", copied: false, }
   @tea.startup(model~, update~, view~)
 }

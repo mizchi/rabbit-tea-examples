@@ -1,0 +1,7 @@
+import {
+  "moonbit-community/js-ffi/js",
+  "Yoorkin/rabbit-tea" @tea,
+  "Yoorkin/rabbit-tea/html",
+}
+
+pkgtype(kind: "executable")

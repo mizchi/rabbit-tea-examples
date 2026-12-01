@@ -1,0 +1,7 @@
+import {
+  "Yoorkin/rabbit-tea" @tea,
+  "Yoorkin/rabbit-tea/html",
+  "Yoorkin/rabbit-tea/html/canvas",
+}
+
+pkgtype(kind: "executable")

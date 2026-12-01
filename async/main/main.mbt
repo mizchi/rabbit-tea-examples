@@ -1,5 +1,5 @@
 ///|
-fnalias @html.(text, button, div)
+using @html {text, button, div}
 
 ///|
 enum Message {
@@ -14,22 +14,22 @@ struct Model {
 }
 
 ///|
-pub async fn[T] suspend(f : ((T) -> Unit) -> Unit) -> T = "%async.suspend"
-
-///|
-extern "js" fn set_timeout(f : () -> Unit, ms : Int) = "(f,ms) => setTimeout(f, ms)"
+extern "js" fn set_timeout(f : () -> Unit, duration : Int32) -> Unit =
+  #| (f, duration) => { setTimeout(f, duration); }
 
 ///|
 fn update(msg : Message, model : Model) -> (@tea.Cmd[Message], Model) {
   match msg {
-    TimeUp(text) => (@tea.none(), { text: "TimeUp \{text}" })
-    Clear => (@tea.none(), { text: "" })
+    TimeUp(text) => (@tea.none(), { text: "TimeUp \{text}", })
+    Clear => (@tea.none(), { text: "", })
     SetTime => {
-      let f = async fn() {
-        suspend(resolve => set_timeout(() => resolve(()), 5000))
+      let f : async () -> String noraise = () => {
+        @js.suspend((resume, _) => set_timeout(() => resume(()), 5000)) catch {
+          _ => ()
+        }
         "5000"
       }
-      (@tea.perform(TimeUp(_), f), model)
+      (@tea.perform(value => TimeUp(value), f), model)
     }
   }
 }
@@ -43,9 +43,10 @@ fn view(model : Model) -> @html.Html[Message] {
   ])
 }
 
-///| NOTE: This program is only available in the js backend, 
+///|
+/// NOTE: This program is only available in the js backend,
 /// see README.md to getting started.
 fn main {
-  let model = { text: "" }
+  let model = { text: "", }
   @tea.startup(model~, update~, view~)
 }

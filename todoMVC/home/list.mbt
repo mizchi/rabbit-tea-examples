@@ -1,5 +1,5 @@
 ///|
-typealias Array[CardModel] as ListModel
+type ListModel = Array[CardModel]
 
 ///|
 fn[A] view_list(model : ListModel) -> @html.Html[A] {

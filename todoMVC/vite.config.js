@@ -1,12 +1,11 @@
 import { defineConfig } from 'vite'
-import rabbitTEA from 'rabbit-tea-vite'
+import rabbitTEA from '../moonbit-vite.mjs'
 import tailwindcss from '@tailwindcss/vite'
-import { exec } from 'child_process';
 import server from './server.js';
 
-server();
-
-export default defineConfig({
+export default defineConfig(({ command }) => {
+  if (command === "serve") server();
+  return {
     plugins: [
         rabbitTEA(),
         tailwindcss()
@@ -16,5 +15,5 @@ export default defineConfig({
             '/api': 'http://localhost:3000'
         }
     }
+  };
 })
-

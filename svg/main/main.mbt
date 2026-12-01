@@ -1,8 +1,8 @@
 ///|
-fnalias @html.div
+using @html {div}
 
 ///|
-typealias @tea.Cmd
+using @tea {type Cmd}
 
 ///|
 enum Message {}
@@ -24,9 +24,10 @@ fn view(model : Model) -> @html.Html[Message] {
   div([@svg.from_string(svg)])
 }
 
-///| NOTE: This program is only available in the js backend, 
+///|
+/// NOTE: This program is only available in the js backend,
 /// see README.md to getting started.
 fn main {
-  let model = Model::{  }
+  let model = Model::{ }
   @tea.startup(model~, update~, view~)
 }

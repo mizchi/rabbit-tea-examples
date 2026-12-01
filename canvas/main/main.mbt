@@ -1,5 +1,5 @@
 ///|
-fnalias @html.(div, text, button)
+using @html {div, text, button}
 
 ///|
 enum Message {
@@ -35,11 +35,11 @@ fn update(msg : Message, model : Model) -> (@tea.Cmd[Message], Model) {
       (@tea.none(), { ..model, color, })
     }
     MouseDown(mouse) =>
-      (@tea.none(), { ..model, drawing: Enabled(mouse.offset_pos()) })
-    MouseUp(_) => (@tea.none(), { ..model, drawing: Disabled })
+      (@tea.none(), { ..model, drawing: Enabled(mouse.offset_pos()), })
+    MouseUp => (@tea.none(), { ..model, drawing: Disabled, })
     DrawPoint(mouse) =>
       match model.drawing {
-        Enabled({ x: lx, y: ly }) => {
+        Enabled({ x: lx, y: ly, }) => {
           model.canvas
           .context2d()
           ..begin_path()
@@ -49,7 +49,7 @@ fn update(msg : Message, model : Model) -> (@tea.Cmd[Message], Model) {
             mouse.offset_pos().y.to_double(),
           )
           .stroke()
-          (@tea.none(), { ..model, drawing: Enabled(mouse.offset_pos()) })
+          (@tea.none(), { ..model, drawing: Enabled(mouse.offset_pos()), })
         }
         Disabled => (@tea.none(), model)
       }
@@ -68,7 +68,8 @@ fn view(model : Model) -> @html.Html[Message] {
   ])
 }
 
-///| NOTE: This program is only available in the js backend, 
+///|
+/// NOTE: This program is only available in the js backend,
 /// see README.md to getting started.
 fn main {
   let model = {
@@ -77,8 +78,8 @@ fn main {
     canvas: @canvas.new(
       width=500,
       height=500,
-      mousemove=DrawPoint(_),
-      mousedown=MouseDown(_),
+      mousemove=value => DrawPoint(value),
+      mousedown=value => MouseDown(value),
       mouseup=_ => Message::MouseUp,
     ),
   }

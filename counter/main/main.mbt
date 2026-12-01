@@ -1,17 +1,17 @@
 ///|
-fnalias @tea.none
+using @tea {none}
 
 ///|
-fnalias @html.(h1, div, text, button)
+using @html {h1, div, text, button}
 
 ///|
-typealias @tea.Cmd
+using @tea {type Cmd}
 
 ///|
-typealias @html.Html
+using @html {type Html}
 
 ///|
-typealias Int as Model
+type Model = Int32
 
 ///|
 enum Msg {
@@ -36,7 +36,8 @@ fn view(model : Model) -> Html[Msg] {
   ])
 }
 
-///| NOTE: This program is only available in the js backend, 
+///|
+/// NOTE: This program is only available in the js backend,
 /// see README.md to getting started.
 fn main {
   let model = 0
